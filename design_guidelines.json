@@ -1,0 +1,106 @@
+{
+  "theme": "Light",
+  "typography": {
+    "fonts": {
+      "heading": "Nunito",
+      "body": "Nunito",
+      "mono": "Space Mono"
+    },
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl font-black tracking-tight text-slate-800",
+      "h2": "text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-800",
+      "h3": "text-xl sm:text-2xl font-bold tracking-tight text-slate-800",
+      "body": "text-base font-bold text-slate-700",
+      "label": "text-sm font-black uppercase tracking-widest text-slate-500"
+    },
+    "rules": "Avoid generic fonts like Inter. Use playful, rounded sans-serifs (Nunito). Headings must be extra thick. High contrast text colors."
+  },
+  "colors": {
+    "primary": {
+      "DEFAULT": "#F59E0B",
+      "foreground": "#FFFFFF",
+      "description": "Golden Amber for the primary brand, the Aquila eagle mascot, streaks, and main CTA buttons."
+    },
+    "secondary": {
+      "DEFAULT": "#38BDF8",
+      "foreground": "#FFFFFF",
+      "description": "Sky Blue for secondary paths, interactive word blocks, and accents."
+    },
+    "background": {
+      "DEFAULT": "#F8FAFC",
+      "description": "Slate-50 (Creamy off-white) to reduce eye strain while remaining bright."
+    },
+    "surface": {
+      "DEFAULT": "#FFFFFF",
+      "description": "Pure white for cards and popup modals."
+    },
+    "success": {
+      "DEFAULT": "#10B981",
+      "foreground": "#FFFFFF",
+      "description": "Emerald Green for correct answers. Distinct from the default Duolingo green."
+    },
+    "destructive": {
+      "DEFAULT": "#EF4444",
+      "foreground": "#FFFFFF",
+      "description": "Crimson Red for incorrect answers and heart loss."
+    },
+    "neutral": {
+      "DEFAULT": "#1E293B",
+      "description": "Deep Navy for thick borders, text, and structural gamified outlines."
+    },
+    "rules": "High contrast, flat solid colors. NO gradients. NO dark-on-dark."
+  },
+  "visual_enhancers": {
+    "borders": "border-4 border-slate-800 rounded-2xl (Neo-brutalist / Gamified flat style)",
+    "shadows": "shadow-[0_4px_0_0_#1e293b] hover:shadow-[0_2px_0_0_#1e293b] hover:translate-y-[2px] active:shadow-none active:translate-y-[4px] transition-all duration-150 (Physical button simulation)",
+    "shapes": "Perfect circles for map nodes, heavy pill-shapes for main buttons.",
+    "surface_strategy": "Solid flat colors with thick outlines. Zero glassmorphism."
+  },
+  "grids": {
+    "dashboard": "Mobile: 1 column. Desktop: 2 columns (Left: 300px sticky sidebar with Aquila mascot, Streak, Hearts, XP | Right: max-w-lg centered learning path).",
+    "lesson_grid": "Grid of 2x2 or 3x2 for listening comprehension word selection. Wide gap (gap-4)."
+  },
+  "layouts": {
+    "app_shell": "Mobile-first layout. Top bar for stats on mobile, sticky left sidebar on desktop.",
+    "learning_path": "Vertical progression tree. Use flex-col with sine-wave style alternating margins to simulate a meandering map path. Connect nodes with a dashed or solid thick SVG line behind them.",
+    "lesson_view": "Top: Progress bar + Close button. Middle: Mascot + Audio playback orb / Word Grid / Mic button. Bottom: Fixed CTA area."
+  },
+  "motion": {
+    "animations": {
+      "button_press": "Scale down (scale-95) and translate-Y (push down).",
+      "node_pulse": "Active nodes must have a subtle scale pulse and a floating ring.",
+      "bottom_sheet": "Slide up from bottom (y: '100%' to 0) using Framer Motion spring for success/failure feedback.",
+      "mascot_bounce": "Playful repeating bounce for the Aquila eagle on success."
+    },
+    "libraries": "framer-motion for interactions, canvas-confetti for rewards."
+  },
+  "media": {
+    "audio": "Use window.speechSynthesis for text-to-speech. Provide a large, tappable 'Speaker' icon with animating sound waves on play.",
+    "speech_recognition": "Use window.SpeechRecognition (or webkitSpeechRecognition) for pronunciation tests. Include visual microphone feedback (pulsing red dot) when listening. Fallback: Mock the success condition if API is unavailable.",
+    "mascot": "Construct a stylized 'Aquila' eagle component using pure SVG or composited lucide-react icons (e.g., Bird). Avoid generic photos. Keep it flat and vector-style."
+  },
+  "accessibility": {
+    "contrast": "Ensure minimum 4.5:1 ratio. White text on Golden Amber/Emerald Green must be bold.",
+    "tap_targets": "Minimum 48x48px for word blocks and mic buttons.",
+    "data_testid": "Mandatory data-testid on interactive elements (e.g., 'play-audio-btn', 'mic-btn', 'word-block-0', 'continue-btn')."
+  },
+  "instructions_to_main_agent": [
+    "STRICT RULE: Absolutely NO typing or keyboard input exercises. Every interaction must be clicking/tapping word blocks or using the microphone.",
+    "Gamified Styling: Apply `border-4 border-slate-800 shadow-[0_4px_0_0_#1e293b]` to almost all buttons and cards to create a chunky, tactile feel.",
+    "Implement a 'Skills Map' (learning path) with 5-10 interconnected circular nodes. Add an SVG line connecting them.",
+    "Create the 'Aquila' Mascot: Build a custom SVG component or composite of shapes for the Eagle mascot, integrated into the splash screen, sidebar, and feedback modals.",
+    "Lesson Interfaces: 1. Listening Comprehension (Click speaker to hear phrase -> select words from grid to build the translation). 2. Pronunciation (See phrase -> hold mic button -> speak -> show live transcript and match).",
+    "Feedback Modals: Use a sliding bottom sheet. If Success -> Emerald Green background, bouncing Eagle, 'Continue'. If Failure -> Crimson Red background, sad Eagle, Phonetic breakdown of target phrase, 'Got it'.",
+    "Implement local state for 5-heart health tracking, XP points, and a daily streak (seeded data is fine).",
+    "Supported languages: Italian, Spanish, German, French, Chinese, Japanese, Marathi. Include a selection modal or dropdown.",
+    "Add a Splash Screen on first load showing the Aquila mascot and app name before entering the dashboard."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Do not center align the app container (.App { text-align: left }).",
+    "Use pill-shaped modern gamified buttons, not default flat Shadcn buttons.",
+    "Do not use transparent backgrounds in headers or dropdowns.",
+    "Exclude transforms from universal transitions to prevent breaking Framer Motion animations.",
+    "Add `data-testid` to all crucial elements for testing.",
+    "Use sonner for any minor toast notifications, but use the custom bottom sheet for lesson feedback."
+  ]
+}

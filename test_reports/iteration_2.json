@@ -1,0 +1,42 @@
+{
+  "summary": "Iteration 2 (P1 features) e2e testing complete. Backend: 18/18 pytest cases pass — verified 7 units × 6 exercises for all 7 languages, build exercise structure (type/phrase/translation/target_words/distractors/phonetic), Numbers unit (uno/due/tre for it, eins/zwei for de, 一/二 for zh/ja etc.), Colors unit content, and that basics[5] is a build task for it. Frontend: 7 skill nodes on dashboard (0-6) including Numbers (hash) and Colors (palette) icons; audio-speed-toggle in Lesson header toggles 1x↔Slow and persists to localStorage aquila_progress_v1.audioSpeed; walked through basics 0..4 and reached build-task at index 5 with all data-testids present (build-play-btn, build-assembled, build-word-{i}, build-submit-btn); wrong order produced 'Not quite — try again!' feedback; last correct/wrong submit navigates to /lesson-complete/it/basics which renders lesson-complete-page + a <canvas> from canvas-confetti; back-to-map-btn and practice-again-btn functional. Profile: achievements-section renders 10 badge tiles, badge-count '8 / 10' with seeded xp=1200/streak=7/hearts=5 (unlocks first-steps, xp-100, xp-500, xp-1000, streak-3, streak-7, no-heartbreak + unexpectedly first-unit — see minor issue). audio-speed-section speed-normal-btn / speed-slow-btn write to localStorage correctly. Sonner toast '🏆 Flawless Feather' observed on badge crossing during lesson play, confirming toast wiring for newly-earned badges. Zero <input>/<textarea> on any /lesson/* route (both listen/speak/build steps).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "MINOR (achievements logic) — /app/frontend/src/lib/achievements.js line ~64 (badge id 'first-unit'): `unlocked` predicate checks `n >= 5`, but each unit now has 6 exercises. This means the 'First Unit Cleared' badge is granted after completing 5 of 6 exercises, i.e. before the unit is actually complete. Change to `n >= 6` (or better: derive threshold dynamically from curriculum). This is why badge-count showed 8/10 instead of 7/10 with the seeded state `completed: {it:{basics:5}}`.",
+    "OPTIONAL cleanup — /app/backend/tests/backend_test.py now loads REACT_APP_BACKEND_URL from /app/frontend/.env when env var not set (safe fallback for pytest runs), consistent with the container's actual configuration."
+  ],
+  "critical_code_review_comments": [
+    "BuildTask component (Lesson.jsx ~L220-330) is well-structured: shuffles bank once per exercise via useEffect keyed on `exercise`; uses JSON.stringify equality on assembled==target_words for correctness — this is order-sensitive and case-sensitive, which is intended. Distractors + target are correctly merged for the bank.",
+    "useEffect in BuildTask has [exercise] dependency but the effect calls `speak` — technically missing dependency, but since `speak` is stable via useTTS's useCallback this is fine (react-hooks/exhaustive-deps would flag it though). Not a functional bug.",
+    "achievements.js first-unit threshold (5) is stale after iteration 2 raised unit exercise count to 6 — see action item.",
+    "LessonComplete fires confetti once on mount (correct); canvas-confetti injects a global <canvas> that persists across route changes — this is expected library behavior and does not cause z-index or interaction issues in testing.",
+    "useProgress notifiedBadgesRef initializes from state.unlockedBadges, and effect adds newly earned badges + persists them, preventing double-notifications on reload. Solid pattern.",
+    "Backend Exercise pydantic model correctly makes target_words/distractors Optional[List[str]] so listen/speak exercises without these fields still validate. No breakage.",
+    "Numbers/Colors units are appended AFTER build exercises injected into existing units — order in CURRICULUM ends up: basics, greetings, food, travel, family, numbers, colors — exactly matching required indexes 0..6."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py (extended with 8 new test cases for iteration 2: 7-units-per-language, build exercise structure across all langs, basics-6th-is-build, Numbers/Colors content per language, exercise type whitelist; also switched BASE_URL resolution to read from frontend/.env when env var absent)"
+  ],
+  "success_rate": {
+    "backend": "100% (18/18 pytest cases pass)",
+    "frontend": "100% (all P1 targeted flows: dashboard 7 nodes, audio-speed-toggle + persistence, BuildTask render + interactions + wrong-order feedback, LessonComplete + canvas confetti, Profile achievements grid + audio speed section + sonner toast)"
+  },
+  "test_credentials": "None (no auth in app; localStorage only)",
+  "seed_data_creation": "For frontend build-task test we seeded aquila_progress_v1 with hearts=5,xp=0 then walked exercises 0..4 (listen picks by translation, speak via skip-speak-btn). For Profile achievements test we seeded xp=1200/streak=7/hearts=5. add_init_script was used to delete window.webkitSpeechRecognition/SpeechRecognition so useSTT reports supported=false and skip-speak-btn renders in headless Chromium (which reports STT supported by default).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend pytest at /app/backend/tests/backend_test.py — 18 tests, all pass. BASE_URL is now auto-loaded from /app/frontend/.env if REACT_APP_BACKEND_URL env is not set (needed because pytest process doesn't inherit frontend env). To reach the BuildTask in headless testing, use page.add_init_script('delete window.webkitSpeechRecognition; delete window.SpeechRecognition;') BEFORE page.goto so useSTT sees no support and skip-speak-btn renders — then walk basics exercises 0..4 (listen: click word-block whose innerText matches exercise.translation; speak: click skip-speak-btn). Index 5 is the build task. canvas-confetti auto-injects a <canvas>; assert count>=1 to verify confetti fires on LessonComplete mount.",
+  "rca of the issue": "One MINOR non-blocking bug found: `first-unit` badge in /app/frontend/src/lib/achievements.js uses `n >= 5` while each unit now contains 6 exercises → badge unlocks one exercise early. Reproduction: seed completed.{lang}.{anyUnit}=5 in localStorage, open /profile — badge-first-unit-earned appears despite unit not fully done. Mitigation: change predicate to `n >= 6` (or derive threshold from curriculum, e.g. pass unit lengths through progress state)."
+}

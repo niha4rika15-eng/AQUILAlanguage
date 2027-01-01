@@ -86,3 +86,17 @@ android-sdk/
 credentials.json
 *.key
 .credentials
+
+.env
+.env.*
+node_modules/
+.venv/
+venv/
+__pycache__/
+
+.env
+.env.*
+node_modules/
+.venv/
+venv/
+__pycache__/
